@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collatz Sequence Visualizer</title>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .output {
+      margin-top: 20px;
+      word-wrap: break-word;
+      font-size: 14px;
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      margin-top: 20px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .bar {
+      background: #007bff;
+      min-width: 6px;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .stats {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Collatz Visualizer</h1>
+
+    <input
+      type="number"
+      id="numberInput"
+      placeholder="Enter a positive integer"
+      min="1"
+    >
+
+    <button onclick="runCollatz()">Generate Sequence</button>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="output" id="sequence"></div>
+
+    <div class="chart" id="chart"></div>
+  </div>
+
+  <script>
+    function runCollatz() {
+      const input = document.getElementById("numberInput");
+      let n = parseInt(input.value);
+
+      if (!n || n < 1) {
+        alert("Please enter a positive integer.");
+        return;
+      }
+
+      const sequence = [n];
+      let max = n;
+
+      while (n !== 1) {
+        if (n % 2 === 0) {
+          n = n / 2;
+        } else {
+          n = 3 * n + 1;
+        }
+        sequence.push(n);
+        if (n > max) max = n;
+      }
+
+      document.getElementById("sequence").textContent =
+        "Sequence: " + sequence.join(" → ");
+
+      document.getElementById("stats").textContent =
+        `Steps: ${sequence.length - 1} | Max value: ${max}`;
+
+      drawChart(sequence, max);
+    }
+
+    function drawChart(sequence, max) {
+      const chart = document.getElementById("chart");
+      chart.innerHTML = "";
+
+      sequence.forEach(value => {
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.height = `${(value / max) * 150}px`;
+        bar.title = value;
+        chart.appendChild(bar);
+      });
+    }
+  </script>
+
+</body>
+</html>
